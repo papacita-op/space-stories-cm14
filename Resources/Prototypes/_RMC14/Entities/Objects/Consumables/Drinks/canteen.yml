@@ -92,6 +92,36 @@
     state: flask_we_ya
 
 - type: entity
+  parent: CMWEYAFlask
+  id: RMCDrinkFlaskWeYaPoisoned
+  description: A metal flask embossed with Weston-Yamada's signature logo that some corporate bootlicker probably ordered to be stocked in UNS military vessels' canteen vendors. This one smells off...
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 60
+        reagents:
+        - ReagentId: CMSodaBobdaClassic
+          Quantity: 30
+        - ReagentId: RMCNeurotoxin
+          Quantity: 30
+
+- type: entity
+  parent: CMMetalFlask
+  id: RMCDrinkFlaskHippieWater
+  name: flask of hippie water
+  description: Formerly a flask of the chaplain's holy water, this one has been repurposed as... something else visually similar.
+  suffix: Filled
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 100
+        reagents:
+        - ReagentId: RMCHippiesDelight
+          Quantity: 100
+
+- type: entity
   parent: [CMCanteenBase, DrinkFlaskVisualsOpenable]
   id: RMCWeYaThermos
   name: We-Ya thermos
@@ -99,3 +129,12 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Drinks/weya_thermos.rsi
+
+- type: entity
+  parent: CMCanteenBase
+  id: RMCWeYaCanteen
+  name: weston-yamada canteen
+  description: A stylish, resilient canteen bearing the logo of the Weston-Yamada Corporation. A perfect fit for employees who work in tough conditions.
+  components:
+  - type: Sprite
+    state: weya_canteen

@@ -10,9 +10,12 @@ using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Coordinates;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Climbing.Components; // Stories-AcidTraversal
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
+using Content.Shared.Doors.Components; // Stories-AcidTraversal
+using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -37,28 +40,28 @@ using Robust.Shared.Audio;
 
 namespace Content.Shared._RMC14.Xenonids.Acid;
 
-public abstract class SharedXenoAcidSystem : EntitySystem
+public abstract partial class SharedXenoAcidSystem : EntitySystem
 {
-    [Dependency] private readonly XenoAcidHoleSystem _acidHole = default!;
-    [Dependency] private readonly CollisionWakeSystem _collisionWake = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedDropshipSystem _dropship = default!;
-    [Dependency] private readonly SharedEntityStorageSystem _entityStorage = default!;
-    [Dependency] private readonly FixtureSystem _fixtures = default!;
-    [Dependency] private readonly HardpointSystem _hardpoints = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] protected readonly IPrototypeManager PrototypeManager = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly XenoEnergySystem _xenoEnergy = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private XenoAcidHoleSystem _acidHole = default!;
+    [Dependency] private CollisionWakeSystem _collisionWake = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedDropshipSystem _dropship = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private HardpointSystem _hardpoints = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] protected IPrototypeManager PrototypeManager = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private XenoEnergySystem _xenoEnergy = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
 
     protected int CorrosiveAcidTickDelaySeconds;
     protected ProtoId<DamageTypePrototype> CorrosiveAcidDamageTypeStr = "Heat";
@@ -82,6 +85,12 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         SubscribeLocalEvent<InheritAcidComponent, GrenadeContentThrownEvent>(OnGrenadeContentThrown);
         SubscribeLocalEvent<TimedCorrodingComponent, GettingPickedUpAttemptEvent>(OnAcidPickupAttempt);
         SubscribeLocalEvent<DamageableCorrodingComponent, GettingPickedUpAttemptEvent>(OnAcidPickupAttempt);
+        // Stories-Acid-Start
+        SubscribeLocalEvent<TimedCorrodingComponent, GettingInteractedWithAttemptEvent>(OnAcidInteractAttempt);
+        SubscribeLocalEvent<DamageableCorrodingComponent, GettingInteractedWithAttemptEvent>(OnAcidInteractAttempt);
+        SubscribeLocalEvent<TimedCorrodingComponent, GettingUsedAttemptEvent>(OnAcidGettingUsedAttempt);
+        SubscribeLocalEvent<DamageableCorrodingComponent, GettingUsedAttemptEvent>(OnAcidGettingUsedAttempt);
+        // Stories-Acid-End
         SubscribeLocalEvent<TimedCorrodingComponent, VaporHitEvent>(OnAcidVaporHit);
         SubscribeLocalEvent<DamageableCorrodingComponent, VaporHitEvent>(OnAcidVaporHit);
         SubscribeLocalEvent<PickupAttemptEvent>(OnPickupAttempt);
@@ -284,6 +293,33 @@ public abstract class SharedXenoAcidSystem : EntitySystem
         args.Cancel();
         _popup.PopupClient(Loc.GetString("rmc-acid-pickup-blocked", ("target", args.Item)), args.User, args.User, PopupType.SmallCaution);
     }
+
+    // Stories-Acid-Start
+    private void OnAcidInteractAttempt<T>(Entity<T> ent, ref GettingInteractedWithAttemptEvent args) where T : Component
+    {
+        if (args.Cancelled)
+            return;
+
+        if (HasComp<XenoComponent>(args.Uid) &&
+            !HasComp<ItemComponent>(ent) &&
+            (HasComp<ClimbableComponent>(ent) || HasComp<DoorComponent>(ent)))
+        {
+            return;
+        }
+
+        args.Cancelled = true;
+        _popup.PopupClient(Loc.GetString("rmc-acid-pickup-blocked", ("target", ent.Owner)), args.Uid, args.Uid, PopupType.SmallCaution);
+    }
+
+    private void OnAcidGettingUsedAttempt<T>(EntityUid uid, T component, ref GettingUsedAttemptEvent args) where T : Component
+    {
+        if (args.Cancelled)
+            return;
+
+        args.Cancel();
+        _popup.PopupClient(Loc.GetString("rmc-acid-pickup-blocked", ("target", uid)), args.User, args.User, PopupType.SmallCaution);
+    }
+    // Stories-Acid-End
 
     private void OnAcidVaporHit<T>(Entity<T> ent, ref VaporHitEvent args) where T : Component
     {

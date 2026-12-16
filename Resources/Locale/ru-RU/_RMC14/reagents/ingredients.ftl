@@ -4,6 +4,12 @@ reagent-desc-rmc-cherry-jelly = Сладкое желе из вишни.
 reagent-name-rmc-peanut-butter = арахисовая паста
 reagent-desc-rmc-peanut-butter = Нежная паста из арахиса.
 
+reagent-name-rmc-chocolate-syrup = шоколадный сироп
+reagent-desc-rmc-chocolate-syrup = Нектар богов.
+
+reagent-name-rmc-chocolate-milk = шоколадное молоко
+reagent-desc-rmc-chocolate-milk = Нектар богов и источник жизни морпехов.
+
 reagent-name-rmc-batter = тесто
 reagent-desc-rmc-batter = Смесь муки и других ингредиентов, таких как соль, яйцо и молоко.
 
@@ -33,6 +39,9 @@ reagent-desc-ice-cafe = Кофейный смузи с чудесным аром
 
 reagent-name-swiss-lemonade = швейцарский лимонад
 reagent-desc-swiss-lemonade = Как ни странно, это на самом деле не швейцарский продукт, и в нём нет лимонов!
+
+reagent-name-rmc-macho-sauce = соус мачо
+reagent-desc-rmc-macho-sauce = Скорее воспламенение, чем пищеварение.
 
 reagent-name-instant-orange-powder = быстрорастворимый апельсиновый порошок
 reagent-desc-instant-orange-powder = Апельсиновый сок в виде порошка, готовый к смешиванию с водой. Пахнет, какой сюрприз, апельсинами.

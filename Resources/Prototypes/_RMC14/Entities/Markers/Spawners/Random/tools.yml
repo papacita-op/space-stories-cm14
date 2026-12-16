@@ -8,6 +8,13 @@
       layers:
         - sprite: _RMC14/Markers/landmarks.rsi
           state: random_tool
+    # - type: EntityTableSpawner # Stories-BlackMarketBalance
+    #   deleteSpawnerAfterSpawn: false # Stories-BlackMarketBalance
+    #   offset: 0 # Stories-BlackMarketBalance
+    #   table: !type:EntSelector # Stories-BlackMarketBalance
+    #     id: RMCBlackMarketHackingDevice # Stories-BlackMarketBalance
+    #     prob: 0.0147634 # Stories-BlackMarketBalance
+    - type: BlackMarketHackingSpawnPoint # Stories-BlackMarketBalance
     - type: RandomSpawner
       prototypes:
         - CMScrewdriver
@@ -28,6 +35,13 @@
       layers:
         - sprite: _RMC14/Markers/landmarks.rsi
           state: random_toolbox
+    # - type: EntityTableSpawner # Stories-BlackMarketBalance
+    #   deleteSpawnerAfterSpawn: false # Stories-BlackMarketBalance
+    #   offset: 0 # Stories-BlackMarketBalance
+    #   table: !type:EntSelector # Stories-BlackMarketBalance
+    #     id: RMCBlackMarketHackingDevice # Stories-BlackMarketBalance
+    #     prob: 0.0325553 # Stories-BlackMarketBalance
+    - type: BlackMarketHackingSpawnPoint # Stories-BlackMarketBalance
     - type: RandomSpawner
       prototypes:
         - RMCToolboxMechanicalFilled # x3
@@ -50,6 +64,13 @@
       layers:
         - sprite: _RMC14/Markers/landmarks.rsi
           state: random_cell_battery
+    # - type: EntityTableSpawner # Stories-BlackMarketBalance
+    #   deleteSpawnerAfterSpawn: false # Stories-BlackMarketBalance
+    #   offset: 0 # Stories-BlackMarketBalance
+    #   table: !type:EntSelector # Stories-BlackMarketBalance
+    #     id: RMCBlackMarketHackingDevice # Stories-BlackMarketBalance
+    #     prob: 0.0197477 # Stories-BlackMarketBalance
+    - type: BlackMarketHackingSpawnPoint # Stories-BlackMarketBalance
     - type: RandomSpawner
       prototypes:
         - RMCPowerCellCrap
@@ -88,6 +109,31 @@
 
 - type: entity
   parent: MarkerBase
+  id: RMCSpawnerRandomTechnologyScanner
+  name: random scanner spawner
+  description: This is a random technology scanner.
+  components:
+    - type: Sprite
+      layers:
+        - sprite: _RMC14/Objects/Medical/health_analyzer.rsi
+          state: health
+    - type: EntityTableSpawner
+      offset: 0
+      table: !type:GroupSelector
+        prob: 0.75
+        children:
+        - id: CMTRayScanner
+          weight: 10
+        - id: CMRadioHandheld
+          weight: 8
+        - id: CMHealthAnalyzer
+          weight: 10
+        # - id: RMCBlackMarketHackingDevice # Stories-BlackMarketBalance
+        #   weight: 3.2858452 # Stories-BlackMarketBalance
+    - type: BlackMarketHackingSpawnPoint # Stories-BlackMarketBalance
+
+- type: entity
+  parent: MarkerBase
   id: RMCSpawnerRandomTechSupply
   name: random tech supply spawner
   description: This is a random piece of technology supplies.
@@ -96,11 +142,19 @@
       layers:
         - sprite: _RMC14/Objects/Power/cells.rsi
           state: cell
+    # - type: EntityTableSpawner # Stories-BlackMarketBalance
+    #   deleteSpawnerAfterSpawn: false # Stories-BlackMarketBalance
+    #   offset: 0 # Stories-BlackMarketBalance
+    #   table: !type:EntSelector # Stories-BlackMarketBalance
+    #     id: RMCBlackMarketHackingDevice # Stories-BlackMarketBalance
+    #     prob: 0.05548148 # Stories-BlackMarketBalance
+    - type: BlackMarketHackingSpawnPoint # Stories-BlackMarketBalance
     - type: RandomSpawner
       prototypes:
         # TODO:
-        # technology_scanner x2
         # packageWrap x1
+        - RMCSpawnerRandomTechnologyScanner # x2
+        - RMCSpawnerRandomTechnologyScanner
         - RMCSpawnerBombSupply # x2
         - RMCSpawnerBombSupply
         - RMCSpawnerRandomPowercell # x3

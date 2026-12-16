@@ -39,6 +39,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_red.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_red.rsi
+  - type: BlackMarketValue
+    value: 25
 
 - type: entity
   parent: CMHeadBeret
@@ -63,6 +65,17 @@
 
 - type: entity
   parent: CMHeadBeret
+  id: CMHeadBeretCentcom
+  name: officers beret
+  description: A black beret adorned with a silver kite shield and an engraved sword of the We-Ya security forces, announcing to the world that the wearer is a defender of We-Ya.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_centcom.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_centcom.rsi
+
+- type: entity
+  parent: CMHeadBeret
   id: CMHeadBeretCMP
   name: UNMC Chief MP beret
   description: A beret with the UNMC Military Police insignia emblazoned on it. It shines with the glow of corrupt authority and a smudge of doughnut.
@@ -71,6 +84,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_wo.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_wo.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadBeret
@@ -89,6 +104,8 @@
       Snow: _RMC14/Objects/Clothing/Head/Hats/CO/beret/snow.rsi
       Classic: _RMC14/Objects/Clothing/Head/Hats/CO/beret/classic.rsi
       Urban: _RMC14/Objects/Clothing/Head/Hats/CO/beret/urban.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadBeret
@@ -100,6 +117,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_black.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_black.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadBeret
@@ -111,6 +130,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_white.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_white.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadBeret
@@ -122,6 +143,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_ltcol.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_ltcol.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadBeret
@@ -133,6 +156,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_col.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/beret_col.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadBeret
@@ -192,15 +217,10 @@
 
 # Caps
 - type: entity
+  abstract: true
   parent: ClothingHeadBase
-  id: CMHeadCapMP
-  name: MP cap
-  description: A ball-cap worn by the more casual of the Marines' Military Police.
+  id: CMHeadCapBase
   components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/Hats/mp_cap.rsi
-  - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/Hats/mp_cap.rsi
   - type: Tag
     tags:
     - ClothMade
@@ -235,6 +255,19 @@
       - Xeno
 
 - type: entity
+  parent: CMHeadCapBase
+  id: CMHeadCapMP
+  name: MP cap
+  description: A ball-cap worn by the more casual of the Marines' Military Police.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/mp_cap.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/mp_cap.rsi
+  - type: BlackMarketValue
+    value: 25
+
+- type: entity
   parent: CMHeadCapMP
   id: CMHeadCapWarden
   name: warden cap
@@ -246,7 +279,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/warden.rsi
 
 - type: entity
-  parent: CMHeadCapMP
+  parent: CMHeadCapBase
   id: CMHeadCapCargo
   name: cargo cap
   description: It's a baseball hat in a tasteless yellow color.
@@ -257,7 +290,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/cargo_cap.rsi
 
 - type: entity
-  parent: CMHeadCapMP
+  parent: CMHeadCapBase
   id: CMHeadCap
   name: cap
   description: Standard baseball cap.
@@ -268,7 +301,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/cap.rsi
 
 - type: entity
-  parent: CMHeadCapMP
+  parent: CMHeadCapBase
   id: RMCHeadCapFlippable
   name: cap
   description: Standard baseball cap.
@@ -343,6 +376,8 @@
       Snow: _RMC14/Objects/Clothing/Head/Hats/CO/cap/snow.rsi
       Classic: _RMC14/Objects/Clothing/Head/Hats/CO/cap/classic.rsi
       Urban: _RMC14/Objects/Clothing/Head/Hats/CO/cap/urban.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadCap
@@ -353,6 +388,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/formal_black.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/formal_black.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadCap
@@ -363,6 +400,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/formal_white.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/CO/formal_white.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadCap
@@ -415,6 +454,20 @@
       Urban: _RMC14/Objects/Clothing/Head/Hats/cap_officer/urban.rsi
 
 - type: entity
+  parent: CMHeadCap
+  id: CMHeadCapOfficerNV
+  name: UNMC peaked officer cap
+  description: A peaked service cap worn by officers of the United Nations Marine Corps, featuring an in-built headset. It features a gold UNMC emblem and a glossy black visor. This one looks significantly worn.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer_nv.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_officer_nv.rsi
+  - type: Appearance
+  - type: ItemCamouflage
+    camouflageVariations: {}
+
+- type: entity
   parent: RMCHeadCapFlippable
   id: RMCHeadCapASO
   name: UNMC ASO cap
@@ -432,6 +485,17 @@
       Snow: _RMC14/Objects/Clothing/Head/Hats/ASO/cap_aso.rsi
       Classic: _RMC14/Objects/Clothing/Head/Hats/ASO/cap_aso.rsi
       Urban: _RMC14/Objects/Clothing/Head/Hats/ASO/cap_aso.rsi
+
+- type: entity
+  parent: CMHeadCap
+  id: CMHeadCapPeakedCO
+  name: marine commanding officer peaked cap
+  description: A peaked cap with the commanding officer's insignia emblazoned on it. Wearer may suffer the heavy weight of responsibility upon their head and shoulders.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/CO/cap_peaked_co.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/CO/cap_peaked_co.rsi
 
 - type: entity
   parent: CMHeadCap
@@ -476,6 +540,8 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_cmp.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/cap_peaked_cmp.rsi
+  - type: BlackMarketValue
+    value: 30
 
 - type: entity
   parent: CMHeadCap
@@ -489,7 +555,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/cmo_cap.rsi
 
 - type: entity
-  parent: CMHeadCapMP
+  parent: CMHeadCapBase
   id: CMHeadFlapCap
   name: UNMC expedition cap
   description: It's a cap, with flaps. A patch stitched across the front reads "UNS ALMAYER".
@@ -521,7 +587,7 @@
 # soft caps
 
 - type: entity
-  parent: CMHeadCapMP
+  parent: CMHeadCapBase
   id: RMCHeadBlueSoftCap
   name: blue cap
   description: It's a baseball hat in a tasteless blue color.
@@ -813,14 +879,17 @@
 
 - type: entity
   parent: CMHeadBeret
-  id: RMCProvostCommandBeret
-  name: UNMC provost command beret
-  description: A beret with the UNMC Military Police insignia emblazoned on it.
+  id: RMCHeadBeretProvostBlue
+  name: UNMC provost beret # Playtime reward for PvIs
+  suffix: Blue
+  description: A beret with the UNMC Military Police insignia emblazoned on it. The blue mark symbolizes extensive service in their division.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/pvciberet.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/pvciberet.rsi
+  - type: BlackMarketValue
+    value: 25
 
 # beanies
 
@@ -952,9 +1021,17 @@
   description: An improvised head wrap made out of a standard issue neckerchief. Great for keeping the sweat out of your eyes and protecting your hair.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/Hats/durag.rsi
+    sprite: _RMC14/Objects/Clothing/Head/Hats/durag/jungle.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/Hats/durag.rsi
+    sprite: _RMC14/Objects/Clothing/Head/Hats/durag/jungle.rsi
+  - type: Appearance
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: _RMC14/Objects/Clothing/Head/Hats/durag/jungle.rsi
+      Desert: _RMC14/Objects/Clothing/Head/Hats/durag/desert.rsi
+      Snow: _RMC14/Objects/Clothing/Head/Hats/durag/snow.rsi
+      Classic: _RMC14/Objects/Clothing/Head/Hats/durag/classic.rsi
+      Urban: _RMC14/Objects/Clothing/Head/Hats/durag/urban.rsi
   - type: HideLayerClothing
     slots:
     - Hair
@@ -962,12 +1039,21 @@
 - type: entity
   parent: RMCHeadDurag
   id: RMCHeadDuragBlack
+  name: black durag
   description: An improvised head wrap made out of a black neckerchief. Great for keeping the sweat out of your eyes and protecting your hair.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Head/Hats/durag_black.rsi
+    sprite: _RMC14/Objects/Clothing/Head/Hats/durag_black/jungle.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Head/Hats/durag_black.rsi
+    sprite: _RMC14/Objects/Clothing/Head/Hats/durag_black/jungle.rsi
+  - type: Appearance
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: _RMC14/Objects/Clothing/Head/Hats/durag_black/jungle.rsi
+      Desert: _RMC14/Objects/Clothing/Head/Hats/durag_black/desert.rsi
+      Snow: _RMC14/Objects/Clothing/Head/Hats/durag_black/snow.rsi
+      Classic: _RMC14/Objects/Clothing/Head/Hats/durag_black/classic.rsi
+      Urban: _RMC14/Objects/Clothing/Head/Hats/durag_black/urban.rsi
 
 # Civilian
 
@@ -1030,6 +1116,20 @@
       Snow: _RMC14/Objects/Clothing/Head/Hats/cap/snow.rsi
       Classic: _RMC14/Objects/Clothing/Head/Hats/cap/classic.rsi
       Urban: _RMC14/Objects/Clothing/Head/Hats/cap/urban.rsi
+
+- type: entity
+  parent: CMHeadCap
+  id: RMCHeadCapPatrolNV
+  name: patrol cap
+  suffix: Varadero
+  description: A casual cap issued as part of the non-combat uniform. It comes with a protective neck flap to protect from sunburn.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_nv.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/cap_nv.rsi
+  - type: ItemCamouflage
+    camouflageVariations: {}
 
 - type: entity
   parent: RMCHeadCapGrey
@@ -1201,3 +1301,29 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/foil.rsi
+
+- type: entity
+  parent: CMHeadBeret
+  id: RMCSuperTopHat
+  name: collectable super top hat
+  description: A super top hat worn by only the highest echelon of hat collectors.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/super_top_hat.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/super_top_hat.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.19"
+
+- type: entity
+  parent: CMHeadBeret
+  id: RMCSantaHat
+  name: santa's hat
+  description: Ho ho ho. Merrry X-mas!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/santa_hat.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/santa_hat.rsi

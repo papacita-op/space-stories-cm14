@@ -11,13 +11,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.StatusIcon;
 
-public sealed class StatusIconOverlay : Overlay
+public sealed partial class StatusIconOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
@@ -130,7 +130,10 @@ public sealed class StatusIconOverlay : Overlay
                 else
                     handle.UseShader(_unshadedShader);
 
-                var position = new Vector2(xOffset, yOffset);
+                // RMC14 start - Place criminal status icons below visible marine HUD icons.
+                var position = _statusIcon.GetIconPosition(uid, proto, new Vector2(xOffset, yOffset),
+                    texture.Size / (float) EyeManager.PixelsPerMeter);
+                // RMC14 end
                 handle.DrawTexture(texture, position);
             }
 

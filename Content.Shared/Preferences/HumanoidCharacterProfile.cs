@@ -833,6 +833,21 @@ namespace Content.Shared.Preferences
                 _rankPreferences.Add(job, rank);
             }
 
+            var validVariants = new Dictionary<ProtoId<JobPrototype>, string?>();
+            foreach (var (jobId, variantId) in _variantPreferences)
+            {
+                if (variantId == null)
+                    continue;
+
+                if (prototypeManager.TryIndex(jobId, out JobPrototype? job) &&
+                    job.Variants != null &&
+                    job.Variants.ContainsKey(variantId))
+                {
+                    validVariants[jobId] = variantId;
+                }
+            }
+            _variantPreferences = validVariants;
+
             if (!prototypeManager.TryIndex(SquadPreference, out var squad) ||
                 !squad.TryGetComponent(out SquadTeamComponent? team, compFactory) ||
                 !team.RoundStart)
@@ -894,16 +909,21 @@ namespace Content.Shared.Preferences
                 SentryName = ValidateNamedItem(NamedItems.SentryName),
             };
 
-            string ValidateXenoName(string xenoName, bool numberEndingAllowed)
+            string ValidateXenoName(string xenoName, bool numberEndingAllowed, bool onlyEndWithNumber = false)
             {
                 xenoName = xenoName.ToUpperInvariant();
                 for (var i = 0; i < xenoName.Length; i++)
                 {
                     var c = xenoName[i];
-                    if (i > 0 && numberEndingAllowed && c >= '0' && c <= '9')
+
+                    var end = i == xenoName.Length - 1;
+
+                    // Number
+                    if (end && numberEndingAllowed && c >= '0' && c <= '9' && xenoName.Length > 1)
                         continue;
 
-                    if (c < 'A' || c > 'Z')
+                    // Not a letter or end isn't a number
+                    if ((c < 'A' || c > 'Z') || (end && onlyEndWithNumber && xenoName.Length > 1))
                         return string.Empty;
                 }
 
@@ -930,7 +950,7 @@ namespace Content.Shared.Preferences
                 if (XenoPostfix.Length > postfixMax)
                     XenoPostfix = XenoPostfix[..postfixMax];
 
-                XenoPostfix = ValidateXenoName(XenoPostfix, true);
+                XenoPostfix = ValidateXenoName(XenoPostfix, true, !xenoName.AllowPostfixLetterEnding(session));
             }
         }
 

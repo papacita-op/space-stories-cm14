@@ -5,12 +5,10 @@ using Content.Shared._RMC14.Attachable.Systems;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared._RMC14.Random;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared._RMC14.Weapons.Ranged.Flamer;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
-// RMC14
-using Content.Shared._RMC14.Vehicle;
-// RMC14
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
@@ -26,7 +24,9 @@ using Content.Shared.Effects;
 using Content.Shared.Examine;
 using Content.Shared.Gravity;
 using Content.Shared.Hands;
+using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
@@ -60,45 +60,46 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem : EntitySystem
 {
-    [Dependency] private   readonly ActionBlockerSystem _actionBlockerSystem = default!;
-    [Dependency] protected readonly IGameTiming Timing = default!;
-    [Dependency] protected readonly IMapManager MapManager = default!;
-    [Dependency] private   readonly INetManager _netManager = default!;
-    [Dependency] protected readonly IPrototypeManager ProtoManager = default!;
-    [Dependency] protected readonly IRobustRandom Random = default!;
-    [Dependency] protected readonly ISharedAdminLogManager Logs = default!;
-    [Dependency] protected readonly DamageableSystem Damageable = default!;
-    [Dependency] protected readonly ExamineSystemShared Examine = default!;
-    [Dependency] private   readonly SharedHandsSystem _hands = default!;
-    [Dependency] private   readonly ItemSlotsSystem _slots = default!;
-    [Dependency] private   readonly RechargeBasicEntityAmmoSystem _recharge = default!;
-    [Dependency] protected readonly SharedActionsSystem Actions = default!;
-    [Dependency] protected readonly SharedAppearanceSystem Appearance = default!;
-    [Dependency] protected readonly SharedAudioSystem Audio = default!;
-    [Dependency] private   readonly SharedCombatModeSystem _combatMode = default!;
-    [Dependency] protected readonly SharedContainerSystem Containers = default!;
-    [Dependency] private   readonly SharedGravitySystem _gravity = default!;
-    [Dependency] protected readonly SharedPointLightSystem Lights = default!;
-    [Dependency] protected readonly SharedPopupSystem PopupSystem = default!;
-    [Dependency] protected readonly SharedPhysicsSystem Physics = default!;
-    [Dependency] protected readonly SharedProjectileSystem Projectiles = default!;
-    [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
-    [Dependency] protected readonly TagSystem TagSystem = default!;
-    [Dependency] protected readonly ThrowingSystem ThrowingSystem = default!;
-    [Dependency] private   readonly UseDelaySystem _useDelay = default!;
-    [Dependency] private   readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private   readonly SharedStaminaSystem _stamina = default!;
-    [Dependency] private   readonly SharedStunSystem _stun = default!;
-    [Dependency] private   readonly SharedColorFlashEffectSystem _color = default!;
-    [Dependency] private   readonly SharedCameraRecoilSystem _recoil = default!;
-    [Dependency] private   readonly IConfigurationManager _config = default!;
-    [Dependency] private   readonly INetConfigurationManager _netConfig = default!;
+    [Dependency] private   ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] protected IGameTiming Timing = default!;
+    [Dependency] protected SharedMapSystem MapManager = default!;
+    [Dependency] private   INetManager _netManager = default!;
+    [Dependency] protected IPrototypeManager ProtoManager = default!;
+    [Dependency] protected IRobustRandom Random = default!;
+    [Dependency] protected ISharedAdminLogManager Logs = default!;
+    [Dependency] protected DamageableSystem Damageable = default!;
+    [Dependency] protected ExamineSystemShared Examine = default!;
+    [Dependency] private   SharedHandsSystem _hands = default!;
+    [Dependency] private   ItemSlotsSystem _slots = default!;
+    [Dependency] private   RechargeBasicEntityAmmoSystem _recharge = default!;
+    [Dependency] protected SharedActionsSystem Actions = default!;
+    [Dependency] protected SharedAppearanceSystem Appearance = default!;
+    [Dependency] protected SharedAudioSystem Audio = default!;
+    [Dependency] private   SharedCombatModeSystem _combatMode = default!;
+    [Dependency] protected SharedContainerSystem Containers = default!;
+    [Dependency] private   SharedGravitySystem _gravity = default!;
+    [Dependency] protected SharedPointLightSystem Lights = default!;
+    [Dependency] protected SharedPopupSystem PopupSystem = default!;
+    [Dependency] protected SharedPhysicsSystem Physics = default!;
+    [Dependency] protected SharedProjectileSystem Projectiles = default!;
+    [Dependency] protected SharedTransformSystem TransformSystem = default!;
+    [Dependency] protected TagSystem TagSystem = default!;
+    [Dependency] protected ThrowingSystem ThrowingSystem = default!;
+    [Dependency] private   UseDelaySystem _useDelay = default!;
+    [Dependency] private   EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private   SharedStaminaSystem _stamina = default!;
+    [Dependency] private   SharedStunSystem _stun = default!;
+    [Dependency] private   SharedColorFlashEffectSystem _color = default!;
+    [Dependency] private   SharedCameraRecoilSystem _recoil = default!;
+    [Dependency] private   IConfigurationManager _config = default!;
+    [Dependency] private   INetConfigurationManager _netConfig = default!;
 
     // RMC14
-    [Dependency] private readonly AttachableHolderSystem _attachableHolder = default!;
-    [Dependency] private readonly SharedRMCFlamerSystem _flamer = default!;
-    [Dependency] private readonly VehicleWeaponsSystem _rmcVehicleWeapons = default!;
-    [Dependency] private readonly RMCSharedWeaponControllerSystem _rmcSharedWeaponController = default!;
+    [Dependency] private AttachableHolderSystem _attachableHolder = default!;
+    [Dependency] private GunAkimboSystem _gunAkimbo = default!;
+    [Dependency] private SharedRMCFlamerSystem _flamer = default!;
+    [Dependency] private VehicleWeaponsSystem _rmcVehicleWeapons = default!;
+    [Dependency] private RMCSharedWeaponControllerSystem _rmcSharedWeaponController = default!;
 
     private const float InteractNextFire = 0.3f;
     private const double SafetyNextFire = 0.5;
@@ -137,6 +138,68 @@ public abstract partial class SharedGunSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCGunPrediction, v => GunPrediction = v, true);
     }
 
+    // Stories-GunBalance-Start
+    public bool IsGunInHands(EntityUid user, EntityUid gun)
+    {
+        if (_hands.IsHolding(user, gun))
+            return true;
+
+        if (_attachableHolder.TryGetHolder(gun, out var holder) && _hands.IsHolding(user, holder))
+            return true;
+
+        if (TryComp<AssistedReloadReceiverComponent>(user, out var receiver) && receiver.Weapon == gun)
+            return true;
+
+        if (Containers.TryGetContainingContainer((gun, null), out var container))
+        {
+            if (TryComp<AssistedReloadReceiverComponent>(container.Owner, out var containerReceiver) &&
+                containerReceiver.Weapon == gun)
+            {
+                return true;
+            }
+
+            if (_hands.IsHolding(user, container.Owner))
+                return true;
+
+            if (HasComp<WeaponMountComponent>(container.Owner))
+                return true;
+        }
+
+        if (HasComp<WeaponMountComponent>(gun))
+            return true;
+
+        if (TryComp<MountableWeaponComponent>(gun, out var mountable) && mountable.MountedTo != null)
+            return true;
+
+        return false;
+    }
+
+    public bool HasOtherHandFree(EntityUid user, EntityUid weapon)
+    {
+        if (!TryComp<HandsComponent>(user, out var hands) || hands.Count < 2)
+            return false;
+
+        var weaponHolder = weapon;
+        if (_attachableHolder.TryGetHolder(weapon, out var holder))
+            weaponHolder = holder.Value;
+        else if (Containers.TryGetContainingContainer((weapon, null), out var container) && _hands.IsHolding(user, container.Owner))
+            weaponHolder = container.Owner;
+
+        foreach (var held in _hands.EnumerateHeld(user))
+        {
+            if (held == weaponHolder || held == weapon)
+                continue;
+
+            if (TryComp<VirtualItemComponent>(held, out var virt) && (virt.BlockingEntity == weaponHolder || virt.BlockingEntity == weapon))
+                continue;
+
+            return false;
+        }
+
+        return true;
+    }
+    // Stories-GunBalance-End
+
     private void OnMapInit(Entity<GunComponent> gun, ref MapInitEvent args)
     {
 #if DEBUG
@@ -166,16 +229,30 @@ public abstract partial class SharedGunSystem : EntitySystem
         var gunUid = GetEntity(ev.Gun);
 
         if (args.SenderSession.AttachedEntity == null ||
-            !TryComp<GunComponent>(gunUid, out var gun) ||
-            !TryGetGun(args.SenderSession.AttachedEntity.Value, out _, out var userGun))
+            !TryComp<GunComponent>(gunUid, out var gun))
         {
             return;
         }
 
-        if (userGun != gun)
+        var user = args.SenderSession.AttachedEntity.Value;
+        if (!CanStopGun(user, gunUid, gun))
+        {
             return;
+        }
 
         StopShooting(gunUid, gun);
+    }
+
+    // RMC14
+    private bool CanStopGun(EntityUid user, EntityUid gunUid, GunComponent gun)
+    {
+        if (TryGetGun(user, out _, out var activeGun) &&
+            activeGun == gun)
+        {
+            return true;
+        }
+
+        return _gunAkimbo.IsHeldDualWieldGun(user, gunUid);
     }
 
     public bool CanShoot(GunComponent component)
@@ -234,6 +311,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         {
             gunEntity = held;
             gunComp = gun;
+
             return true;
         }
 
@@ -266,6 +344,11 @@ public abstract partial class SharedGunSystem : EntitySystem
         gun.ShootCoordinates = null;
         gun.Target = null;
         DirtyField(uid, gun, nameof(GunComponent.ShotCounter));
+    }
+
+    public void StopShooting(Entity<GunComponent> gun)
+    {
+        StopShooting(gun.Owner, gun.Comp);
     }
 
     public void ResetShotCounter(EntityUid uid, GunComponent gun)
@@ -579,7 +662,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         // If applicable, this ensures the projectile is parented to grid on spawn, instead of the map.
         var fromEnt = MapManager.TryFindGridAt(fromMap, out var gridUid, out var grid)
             ? fromCoordinates.WithEntityId(gridUid, EntityManager)
-            : new EntityCoordinates(MapManager.GetMapEntityId(fromMap.MapId), fromMap.Position);
+            : new EntityCoordinates(MapManager.GetMapOrInvalid(fromMap.MapId), fromMap.Position);
 
         // Update shot based on the recoil
         toMap = fromMap.Position + angle.ToVec() * mapDirection.Length();
@@ -629,21 +712,25 @@ public abstract partial class SharedGunSystem : EntitySystem
                     {
                         if (_netManager.IsServer || GunPrediction)
                         {
-                            var uid = Spawn(cartridge.Prototype, fromEnt);
+                            var uid = SpawnAttachedTo(cartridge.Prototype, fromEnt);
                             CreateAndFireProjectiles(uid, cartridge);
 
+                            // Stories-SpentAmmoPrediction-Start
                             if (_netManager.IsClient && HasComp<GunIgnorePredictionComponent>(gunUid))
                             {
                                 predictedProjectiles?.RemoveAll(i => i == uid.Id);
                                 QueueDel(uid);
+                            }
+                            else
+                            {
+                                SetCartridgeSpent(ent!.Value, cartridge, true);
                             }
 
                             RaiseLocalEvent(ent!.Value, new AmmoShotEvent()
                             {
                                 FiredProjectiles = shotProjectiles,
                             });
-
-                            SetCartridgeSpent(ent.Value, cartridge, true);
+                            // Stories-SpentAmmoPrediction-End
 
                             if (cartridge.DeleteOnSpawn &&
                                 (_netManager.IsServer || IsClientSide(ent.Value)))
@@ -665,9 +752,15 @@ public abstract partial class SharedGunSystem : EntitySystem
 
                     Recoil(user, mapDirection, gun.CameraRecoilScalarModified);
 
+                    // Stories-SpentAmmoPrediction-Start
                     // Something like ballistic might want to leave it in the container still
-                    if (!cartridge.DeleteOnSpawn && !Containers.IsEntityInContainer(ent!.Value))
+                    if (!cartridge.DeleteOnSpawn &&
+                        !Containers.IsEntityInContainer(ent!.Value) &&
+                        (!_netManager.IsClient || !HasComp<GunIgnorePredictionComponent>(gunUid)))
+                    {
                         EjectCartridge(ent.Value, angle);
+                    }
+                    // Stories-SpentAmmoPrediction-End
 
                     if (IsClientSide(ent!.Value))
                         Del(ent.Value);
@@ -835,7 +928,7 @@ public abstract partial class SharedGunSystem : EntitySystem
 
                 for (var i = 1; i < ammoSpreadComp.Count; i++)
                 {
-                    var newuid = Spawn(ammoSpreadComp.Proto, fromEnt);
+                    var newuid = SpawnAttachedTo(ammoSpreadComp.Proto, fromEnt);
                     ShootOrThrow(newuid, angles[i].ToVec(), gunVelocity, gun, gunUid, user);
                     shotProjectiles.Add(newuid);
                     MarkPredicted(newuid, i);
@@ -858,9 +951,15 @@ public abstract partial class SharedGunSystem : EntitySystem
     private Angle GetRecoilAngle(TimeSpan curTime, GunComponent component, Angle direction)
     {
         var timeSinceLastFire = (curTime - component.LastFire).TotalSeconds;
-        var newTheta = MathHelper.Clamp(component.CurrentAngle.Theta + component.AngleIncreaseModified.Theta - component.AngleDecayModified.Theta * timeSinceLastFire, component.MinAngleModified.Theta, component.MaxAngleModified.Theta);
+        // Stories-GunSpread-Start
+        var currentTheta = component.CurrentAngle.Theta;
+        if (timeSinceLastFire > 0.6)
+            currentTheta = component.MinAngleModified.Theta;
+
+        var newTheta = MathHelper.Clamp(currentTheta + component.AngleIncreaseModified.Theta - component.AngleDecayModified.Theta * timeSinceLastFire, component.MinAngleModified.Theta, component.MaxAngleModified.Theta);
         component.CurrentAngle = new Angle(newTheta);
         component.LastFire = component.NextFire;
+        // Stories-GunSpread-End
 
         // Convert it so angle can go either side.
         long tick = Timing.CurTick.Value;
@@ -868,8 +967,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         tick = tick | (uint) GetNetEntity(component.Owner).Id;
         var random = new Xoroshiro64S(tick).NextFloat(-0.5f, 0.5f);
         var spread = component.CurrentAngle.Theta * random;
-        var angle = new Angle(direction.Theta + component.CurrentAngle.Theta * random);
-        DebugTools.Assert(spread <= component.MaxAngleModified.Theta);
+
+        var angle = new Angle(direction.Theta + spread);
         return angle;
     }
 
@@ -878,7 +977,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (gun.Target is { } target && !TerminatingOrDeleted(target))
         {
             var targeted = EnsureComp<TargetedProjectileComponent>(uid);
-            targeted.Target = target;
+            targeted.Target = GetNetEntity(target); // Stories-DeletedEntityReferences
             Dirty(uid, targeted);
         }
 

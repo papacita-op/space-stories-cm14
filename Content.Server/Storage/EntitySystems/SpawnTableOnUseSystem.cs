@@ -4,15 +4,16 @@ using Content.Shared.Database;
 using Content.Shared.EntityTable;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Storage; // RMC14
 
 namespace Content.Server.Storage.EntitySystems;
 
-public sealed class SpawnTableOnUseSystem : EntitySystem
+public sealed partial class SpawnTableOnUseSystem : EntitySystem
 {
-    [Dependency] private readonly EntityTableSystem _entityTable = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private EntityTableSystem _entityTable = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -36,7 +37,11 @@ public sealed class SpawnTableOnUseSystem : EntitySystem
 
         foreach (var id in spawns)
         {
-            var spawned = Spawn(id, coords);
+            var spawned = SpawnAttachedTo(id, coords);
+            // RMC14
+            var ev = new SpawnedFromEntityEvent(spawned);
+            RaiseLocalEvent(ent, ref ev);
+            // RMC14
             _adminLogger.Add(LogType.EntitySpawn, LogImpact.Low, $"{ToPrettyString(args.User):user} used {ToPrettyString(ent):spawner} which spawned {ToPrettyString(spawned)}");
             _hands.PickupOrDrop(args.User, spawned);
         }

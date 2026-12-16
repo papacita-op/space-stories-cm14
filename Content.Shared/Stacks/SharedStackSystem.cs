@@ -16,18 +16,18 @@ using Robust.Shared.Timing;
 namespace Content.Shared.Stacks
 {
     [UsedImplicitly]
-    public abstract class SharedStackSystem : EntitySystem
+    public abstract partial class SharedStackSystem : EntitySystem
     {
-        [Dependency] private readonly IGameTiming _gameTiming = default!;
-        [Dependency] private readonly IPrototypeManager _prototype = default!;
-        [Dependency] private readonly IViewVariablesManager _vvm = default!;
-        [Dependency] protected readonly SharedAppearanceSystem Appearance = default!;
-        [Dependency] protected readonly SharedHandsSystem Hands = default!;
-        [Dependency] protected readonly SharedTransformSystem Xform = default!;
-        [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-        [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-        [Dependency] protected readonly SharedPopupSystem Popup = default!;
-        [Dependency] private readonly SharedStorageSystem _storage = default!;
+        [Dependency] private IGameTiming _gameTiming = default!;
+        [Dependency] private IPrototypeManager _prototype = default!;
+        [Dependency] private IViewVariablesManager _vvm = default!;
+        [Dependency] protected SharedAppearanceSystem Appearance = default!;
+        [Dependency] protected SharedHandsSystem Hands = default!;
+        [Dependency] protected SharedTransformSystem Xform = default!;
+        [Dependency] private EntityLookupSystem _entityLookup = default!;
+        [Dependency] private SharedPhysicsSystem _physics = default!;
+        [Dependency] protected SharedPopupSystem Popup = default!;
+        [Dependency] private SharedStorageSystem _storage = default!;
 
         public override void Initialize()
         {
@@ -144,6 +144,11 @@ namespace Content.Shared.Stacks
                 return false;
 
             transferred = Math.Min(donorStack.Count, GetAvailableSpace(recipientStack));
+            // RMC14
+            if (transferred <= 0 || !CanMergeStacks(donor, recipient))
+                return false;
+            // RMC14
+
             SetCount(donor, donorStack.Count - transferred, donorStack);
             SetCount(recipient, recipientStack.Count + transferred, recipientStack);
             return transferred > 0;
@@ -372,11 +377,29 @@ namespace Content.Shared.Stacks
                 return false;
 
             var change = Math.Min(available, count);
+            // RMC14
+            if (change <= 0 || !CanMergeStacks(insertEnt, targetEnt))
+                return false;
+            // RMC14
 
             SetCount(targetEnt, targetStack.Count + change, targetStack);
             SetCount(insertEnt, insertStack.Count - change, insertStack);
             return true;
         }
+
+        // RMC14
+        private bool CanMergeStacks(EntityUid donor, EntityUid recipient)
+        {
+            var donorAttempt = new StackMergeAttemptEvent(recipient);
+            RaiseLocalEvent(donor, ref donorAttempt);
+            if (donorAttempt.Cancelled)
+                return false;
+
+            var recipientAttempt = new StackMergeAttemptEvent(donor);
+            RaiseLocalEvent(recipient, ref recipientAttempt);
+            return !recipientAttempt.Cancelled;
+        }
+        // RMC14
 
         private void OnStackStarted(EntityUid uid, StackComponent component, ComponentStartup args)
         {

@@ -17,6 +17,7 @@ using Content.Client.IoC;
 using Content.Client.Launcher;
 using Content.Client.Lobby;
 using Content.Client.MainMenu;
+using Content.Client.Options.UI.Tabs;
 using Content.Client.Parallax.Managers;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Client.Playtime;
@@ -42,48 +43,49 @@ using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Replays;
+using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
 namespace Content.Client.Entry
 {
-    public sealed class EntryPoint : GameClient
+    public sealed partial class EntryPoint : GameClient
     {
-        [Dependency] private readonly IBaseClient _baseClient = default!;
-        [Dependency] private readonly IGameController _gameController = default!;
-        [Dependency] private readonly IStateManager _stateManager = default!;
-        [Dependency] private readonly IComponentFactory _componentFactory = default!;
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-        [Dependency] private readonly IClientAdminManager _adminManager = default!;
-        [Dependency] private readonly IParallaxManager _parallaxManager = default!;
-        [Dependency] private readonly IConfigurationManager _configManager = default!;
-        [Dependency] private readonly IStylesheetManager _stylesheetManager = default!;
-        [Dependency] private readonly IScreenshotHook _screenshotHook = default!;
-        [Dependency] private readonly FullscreenHook _fullscreenHook = default!;
-        [Dependency] private readonly ChangelogManager _changelogManager = default!;
-        [Dependency] private readonly ViewportManager _viewportManager = default!;
-        [Dependency] private readonly IUserInterfaceManager _userInterfaceManager = default!;
-        [Dependency] private readonly IInputManager _inputManager = default!;
-        [Dependency] private readonly IOverlayManager _overlayManager = default!;
-        [Dependency] private readonly IChatManager _chatManager = default!;
-        [Dependency] private readonly IClientPreferencesManager _clientPreferencesManager = default!;
-        [Dependency] private readonly EuiManager _euiManager = default!;
-        [Dependency] private readonly IVoteManager _voteManager = default!;
-        [Dependency] private readonly DocumentParsingManager _documentParsingManager = default!;
-        [Dependency] private readonly GhostKickManager _ghostKick = default!;
-        [Dependency] private readonly ExtendedDisconnectInformationManager _extendedDisconnectInformation = default!;
-        [Dependency] private readonly JobRequirementsManager _jobRequirements = default!;
-        [Dependency] private readonly ContentLocalizationManager _contentLoc = default!;
-        [Dependency] private readonly ContentReplayPlaybackManager _playbackMan = default!;
-        [Dependency] private readonly IResourceManager _resourceManager = default!;
-        [Dependency] private readonly IReplayLoadManager _replayLoad = default!;
-        [Dependency] private readonly ILogManager _logManager = default!;
-        [Dependency] private readonly DebugMonitorManager _debugMonitorManager = default!;
-        [Dependency] private readonly TitleWindowManager _titleWindowManager = default!;
-        [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
-        [Dependency] private readonly ClientsidePlaytimeTrackingManager _clientsidePlaytimeManager = default!;
-        [Dependency] private readonly SponsorsManager _sponsorsManager = default!; // Stories-Sponsors
-        [Dependency] private readonly JoinQueueManager _queueManager = default!; // Stories-Queue
-        [Dependency] private readonly DiscordAuthManager _discordAuthManager = default!; // Stories-DiscordAuth
+        [Dependency] private IBaseClient _baseClient = default!;
+        [Dependency] private IGameController _gameController = default!;
+        [Dependency] private IStateManager _stateManager = default!;
+        [Dependency] private IComponentFactory _componentFactory = default!;
+        [Dependency] private IPrototypeManager _prototypeManager = default!;
+        [Dependency] private IClientAdminManager _adminManager = default!;
+        [Dependency] private IParallaxManager _parallaxManager = default!;
+        [Dependency] private IConfigurationManager _configManager = default!;
+        [Dependency] private IStylesheetManager _stylesheetManager = default!;
+        [Dependency] private IScreenshotHook _screenshotHook = default!;
+        [Dependency] private FullscreenHook _fullscreenHook = default!;
+        [Dependency] private ChangelogManager _changelogManager = default!;
+        [Dependency] private ViewportManager _viewportManager = default!;
+        [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
+        [Dependency] private IInputManager _inputManager = default!;
+        [Dependency] private IOverlayManager _overlayManager = default!;
+        [Dependency] private IChatManager _chatManager = default!;
+        [Dependency] private IClientPreferencesManager _clientPreferencesManager = default!;
+        [Dependency] private EuiManager _euiManager = default!;
+        [Dependency] private IVoteManager _voteManager = default!;
+        [Dependency] private DocumentParsingManager _documentParsingManager = default!;
+        [Dependency] private GhostKickManager _ghostKick = default!;
+        [Dependency] private ExtendedDisconnectInformationManager _extendedDisconnectInformation = default!;
+        [Dependency] private JobRequirementsManager _jobRequirements = default!;
+        [Dependency] private ContentLocalizationManager _contentLoc = default!;
+        [Dependency] private ContentReplayPlaybackManager _playbackMan = default!;
+        [Dependency] private IResourceManager _resourceManager = default!;
+        [Dependency] private IReplayLoadManager _replayLoad = default!;
+        [Dependency] private ILogManager _logManager = default!;
+        [Dependency] private DebugMonitorManager _debugMonitorManager = default!;
+        [Dependency] private TitleWindowManager _titleWindowManager = default!;
+        [Dependency] private IEntitySystemManager _entitySystemManager = default!;
+        [Dependency] private ClientsidePlaytimeTrackingManager _clientsidePlaytimeManager = default!;
+        [Dependency] private SponsorsManager _sponsorsManager = default!; // Stories-Sponsors
+        [Dependency] private JoinQueueManager _queueManager = default!; // Stories-Queue
+        [Dependency] private DiscordAuthManager _discordAuthManager = default!; // Stories-DiscordAuth
 
         public override void Init()
         {
@@ -94,6 +96,8 @@ namespace Content.Client.Entry
                 var cast = (ClientModuleTestingCallbacks) callback;
                 cast.ClientBeforeIoC?.Invoke();
             }
+
+            Dependencies.Resolve<IRobustSerializer>().FloatFlags = SerializerFloatFlags.RemoveReadNan;
 
             IoCManager.BuildGraph();
             IoCManager.InjectDependencies(this);
@@ -171,6 +175,36 @@ namespace Content.Client.Entry
 
             // Setup key contexts
             ContentContexts.SetupContexts(_inputManager.Contexts);
+            // Stories-KeyRebind-Start
+            KeyRebindTab.EnforceStandardMouseBindings(_inputManager);
+            _inputManager.OnKeyBindingAdded += binding =>
+            {
+                if (!KeyRebindTab.IsBindingAllowed(binding))
+                {
+                    _inputManager.RemoveBinding(binding, markModified: false);
+                }
+            };
+
+            var consoleHost = IoCManager.Resolve<Robust.Client.Console.IClientConsoleHost>();
+            consoleHost.AnyCommandExecuted += (shell, commandName, argStr, args) =>
+            {
+                if (!commandName.Equals("bind", StringComparison.OrdinalIgnoreCase) || args.Length < 3)
+                    return;
+
+                if (!Enum.TryParse<Keyboard.Key>(args[0], true, out var key))
+                    return;
+
+                if (key == Keyboard.Key.MouseLeft || key == Keyboard.Key.MouseRight)
+                {
+                    var defaults = KeyRebindTab.GetDefaultBindings();
+                    var func = args[2];
+                    if (!defaults.Contains((func, key, Keyboard.Key.Unknown, Keyboard.Key.Unknown, Keyboard.Key.Unknown)))
+                    {
+                        shell.WriteError(Loc.GetString("stories-cmd-bind-disallowed"));
+                    }
+                }
+            };
+            // Stories-KeyRebind-End
 
             _parallaxManager.LoadDefaultParallax();
 
@@ -214,6 +248,7 @@ namespace Content.Client.Entry
                 && _resourceManager.ContentFileExists(
                     ReplayConstants.ReplayZipFolder.ToRootedPath() / ReplayConstants.FileMeta))
             {
+                _configManager.SetCVar(CVars.LaunchContentBundle, false);
                 _logManager.GetSawmill("entry").Info("Loading content bundle replay from VFS!");
 
                 var reader = new ReplayFileReaderResources(

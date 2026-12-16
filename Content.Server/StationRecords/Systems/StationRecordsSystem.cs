@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Access.Systems;
 using Content.Server.Forensics;
+using Content.Server._RMC14.FaxResponder;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared.Access.Components;
 using Content.Shared.Forensics.Components;
@@ -35,13 +36,14 @@ namespace Content.Server.StationRecords.Systems;
 ///     depend on this general record being created. This is subject
 ///     to change.
 /// </summary>
-public sealed class StationRecordsSystem : SharedStationRecordsSystem
+public sealed partial class StationRecordsSystem : SharedStationRecordsSystem
 {
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly StationRecordKeyStorageSystem _keyStorage = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IdCardSystem _idCard = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private StationRecordKeyStorageSystem _keyStorage = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IdCardSystem _idCard = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private FaxResponderSystem _faxResponder = default!; // Stories-FaxResponderManifest
 
     public override void Initialize()
     {
@@ -53,6 +55,11 @@ public sealed class StationRecordsSystem : SharedStationRecordsSystem
 
     private void OnPlayerSpawn(PlayerSpawnCompleteEvent args)
     {
+        // Stories-FaxResponderManifest-Start
+        if (args.JobId is { } jobId && _faxResponder.IsFaxResponderJob(jobId))
+            return;
+        // Stories-FaxResponderManifest-End
+
         if (!TryComp<StationRecordsComponent>(args.Station, out var stationRecords))
             return;
 
@@ -145,13 +152,28 @@ public sealed class StationRecordsSystem : SharedStationRecordsSystem
         if (!_prototypeManager.TryIndex<JobPrototype>(jobId, out var jobPrototype))
             throw new ArgumentException($"Invalid job prototype ID: {jobId}");
 
-        // when adding a record that already exists use the old one
-        // this happens when respawning as the same character
-        if (GetRecordByName(station, name, records) is {} id)
+        // RMC14 start - biometric records identify a person, not everyone with the same name.
+        uint? existingId = null;
+        if (!jobPrototype.IsCM || string.IsNullOrEmpty(mobFingerprint))
+            existingId = GetRecordByName(station, name, records);
+        else
+        {
+            foreach (var (recordId, existing) in GetRecordsOfType<GeneralStationRecord>(station, records))
+            {
+                if (existing.Fingerprint == mobFingerprint &&
+                    (string.IsNullOrEmpty(existing.DNA) || existing.DNA == dna))
+                {
+                    existingId = recordId;
+                    break;
+                }
+            }
+        }
+        if (existingId is { } id)
         {
             SetIdKey(idUid, new StationRecordKey(id, station));
             return;
         }
+        // RMC14 end
 
         var record = new GeneralStationRecord()
         {

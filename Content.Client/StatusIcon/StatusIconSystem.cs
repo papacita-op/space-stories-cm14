@@ -1,3 +1,4 @@
+using System.Numerics; // RMC14
 using Content.Shared._RMC14.Stealth;
 using Content.Shared.CCVar;
 using Content.Shared.Ghost;
@@ -15,12 +16,12 @@ namespace Content.Client.StatusIcon;
 /// <summary>
 /// This handles rendering gathering and rendering icons on entities.
 /// </summary>
-public sealed class StatusIconSystem : SharedStatusIconSystem
+public sealed partial class StatusIconSystem : SharedStatusIconSystem
 {
-    [Dependency] private readonly IConfigurationManager _configuration = default!;
-    [Dependency] private readonly IOverlayManager _overlay = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private IConfigurationManager _configuration = default!;
+    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
 
     private bool _globalEnabled;
     private bool _localEnabled;
@@ -66,6 +67,15 @@ public sealed class StatusIconSystem : SharedStatusIconSystem
         RaiseLocalEvent(uid, ref ev);
         return ev.StatusIcons;
     }
+
+    // RMC14 start - Let the marine HUD reserve space above a status icon.
+    public Vector2 GetIconPosition(EntityUid uid, StatusIconData icon, Vector2 position, Vector2 size)
+    {
+        var ev = new GetStatusIconPositionEvent(icon, position, size);
+        RaiseLocalEvent(uid, ref ev);
+        return ev.Position;
+    }
+    // RMC14 end
 
     /// <summary>
     /// For overlay to check if an entity can be seen.

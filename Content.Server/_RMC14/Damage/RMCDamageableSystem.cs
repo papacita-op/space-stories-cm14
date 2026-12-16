@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Server.Chat.Systems;
 using Content.Server.Destructible;
 using Content.Shared._RMC14.Damage;
+using Content.Shared._RMC14.Synth; // Stories-SynthNoPainEmote
 using Content.Shared._RMC14.Xenonids.Charge;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.FixedPoint;
@@ -9,10 +10,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Damage;
 
-public sealed class RMCDamageableSystem : SharedRMCDamageableSystem
+public sealed partial class RMCDamageableSystem : SharedRMCDamageableSystem
 {
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly DestructibleSystem _destructible = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
 
     public override void Initialize()
     {
@@ -31,6 +32,11 @@ public sealed class RMCDamageableSystem : SharedRMCDamageableSystem
 
     protected override void DoEmote(EntityUid ent, ProtoId<EmotePrototype> emote)
     {
+        // Stories-SynthNoPainEmote-Start
+        if (HasComp<SynthComponent>(ent))
+            return;
+        // Stories-SynthNoPainEmote-End
+
         _chat.TryEmoteWithoutChat(ent, emote);
     }
 

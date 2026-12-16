@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [BaseItem, CMBaseWeaponGun, RMCBaseAttachableHolder]
   abstract: true
   id: RMCWeaponRevolverBase
@@ -17,6 +17,7 @@
     - suitStorage
     - belt
   - type: Wieldable
+  - type: GunClickToFire
   - type: Gun
     selectedMode: SemiAuto
     availableModes:
@@ -49,13 +50,22 @@
   - type: Appearance
   - type: RMCNameItemOnVend
     item: Sidearm
-  - type: GunUnskilledPenalty
-    angleIncrease: 5
+  - type: GunUnskilledUsable
   - type: GunDualWielding
     weaponGroup: Handgun
+    accuracyAddMult: -0.5 # Stories-Akimbo-Balance
+    scatterModifier: 10 # Stories-Akimbo-Balance
   - type: GunPointBlank
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 0.85
+  - type: RMCFireGroup # Stories-GunBalance
+    group: Sidearm
+    delay: 0
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-revolver
+    whitelist:
+      components:
+      - Xeno
 
 - type: Tag
   id: RMCMagazineRevolver

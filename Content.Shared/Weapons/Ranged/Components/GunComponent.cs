@@ -61,8 +61,12 @@ public sealed partial class GunComponent : Component
     /// Last time the gun fired.
     /// Used for recoil purposes.
     /// </summary>
-    [DataField]
+    // Stories-GunSpread-Start
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoNetworkedField]
+    [AutoPausedField]
     public TimeSpan LastFire = TimeSpan.Zero;
+    // Stories-GunSpread-End
 
     /// <summary>
     /// What the current spread is for shooting. This gets changed every time the gun fires.

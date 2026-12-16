@@ -7,7 +7,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Mortar;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
 [Access(typeof(SharedMortarSystem))]
 public sealed partial class MortarComponent : Component
 {
@@ -124,4 +124,7 @@ public sealed partial class MortarComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool NeedAnnouncement = false;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? LoadingShell; // Stories-MortarFix
 }

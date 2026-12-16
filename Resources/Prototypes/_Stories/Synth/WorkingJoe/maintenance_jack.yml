@@ -14,12 +14,12 @@
   - type: MultipleTool
     statusShowBehavior: true
     entries:
-    - behavior: Prying
+    - behavior: [ Prying ]
       useSound:
         path: /Audio/Items/crowbar.ogg
       changeSound:
         path: /Audio/Machines/button.ogg
-    - behavior: Anchoring
+    - behavior: [ Anchoring ]
       useSound:
         path: /Audio/Items/wrench_drop.ogg
       changeSound:
@@ -37,7 +37,7 @@
   - type: MeleeWeapon
     damage:
       types:
-        Blunt: 25
+        Blunt: 40
     soundHit:
       path: /Audio/_RMC14/Weapons/genhit3.ogg
   - type: Tag

@@ -1,3 +1,4 @@
+using Content.Shared._Stories.Interaction;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
@@ -14,23 +15,25 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
+using Robust.Shared.Containers;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Nutrition.EntitySystems;
 
 public abstract partial class SharedDrinkSystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly SharedBodySystem _body = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly FlavorProfileSystem _flavorProfile = default!;
-    [Dependency] private readonly FoodSystem _food = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly OpenableSystem _openable = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private FlavorProfileSystem _flavorProfile = default!;
+    [Dependency] private FoodSystem _food = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private OpenableSystem _openable = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
 
     public override void Initialize()
     {
@@ -87,6 +90,11 @@ public abstract partial class SharedDrinkSystem : EntitySystem
             !TryComp<BodyComponent>(ev.User, out var body) ||
             !_body.TryGetBodyOrganEntityComps<StomachComponent>((ev.User, body), out var stomachs))
             return;
+
+        // Stories-BlockContainedInteraction-Start
+        if (HasComp<BlockContainedInteractionComponent>(entity) && _container.IsEntityInContainer(entity.Owner) && !_hands.IsHolding(ev.User, entity.Owner))
+            return;
+        // Stories-BlockContainedInteraction-End
 
         // Make sure the solution exists
         if (!_solutionContainer.TryGetSolution(entity.Owner, entity.Comp.Solution, out var solution))
@@ -147,6 +155,11 @@ public abstract partial class SharedDrinkSystem : EntitySystem
     /// </summary>
     protected bool TryDrink(EntityUid user, EntityUid target, DrinkComponent drink, EntityUid item)
     {
+        // Stories-BlockContainedInteraction-Start
+        if (HasComp<BlockContainedInteractionComponent>(item) && _container.IsEntityInContainer(item) && !_hands.IsHolding(user, item))
+            return false;
+        // Stories-BlockContainedInteraction-End
+
         if (!HasComp<BodyComponent>(target))
             return false;
 

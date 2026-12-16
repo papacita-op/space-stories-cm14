@@ -7,6 +7,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Nutrition;
 using Content.Shared.Nutrition.Components;
+using Content.Shared.Storage; // RMC14
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -18,15 +19,15 @@ using Robust.Shared.Random;
 
 namespace Content.Server.Nutrition.EntitySystems;
 
-public sealed class SliceableFoodSystem : EntitySystem
+public sealed partial class SliceableFoodSystem : EntitySystem
 {
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
-    [Dependency] private readonly DoAfterSystem _doAfter = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private DoAfterSystem _doAfter = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -124,6 +125,10 @@ public sealed class SliceableFoodSystem : EntitySystem
             return EntityUid.Invalid;
 
         var sliceUid = Spawn(comp.Slice, _transform.GetMapCoordinates(uid));
+        // RMC14
+        var spawned = new SpawnedFromEntityEvent(sliceUid);
+        RaiseLocalEvent(uid, ref spawned);
+        // RMC14
 
         // try putting the slice into the container if the food being sliced is in a container!
         // this lets you do things like slice a pizza up inside of a hot food cart without making a food-everywhere mess
@@ -157,6 +162,10 @@ public sealed class SliceableFoodSystem : EntitySystem
         foreach (var trash in foodComp.Trash)
         {
             var trashUid = Spawn(trash, _transform.GetMapCoordinates(uid));
+            // RMC14
+            var spawned = new SpawnedFromEntityEvent(trashUid);
+            RaiseLocalEvent(uid, ref spawned);
+            // RMC14
 
             // try putting the trash in the food's container too, to be consistent with slice spawning?
             _transform.DropNextTo(trashUid, uid);

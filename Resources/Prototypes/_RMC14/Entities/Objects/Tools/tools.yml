@@ -158,6 +158,31 @@
     materialComposition:
       CMSteel: 50
       CMGlass: 20
+  - type: BlackMarketValue
+    value: 25
+
+- type: entity
+  parent: BaseItem
+  id: RMCBlackMarketHackingDevice
+  name: modified security access tuner
+  description: A security access tuner with wires and electrical pins sticking out at odd angles. A handwritten label on the bottom says something about the ASRS system.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Tools/black_market_hacking_device.rsi
+    state: bm_hacker
+  - type: Item
+    size: Small
+    sprite: _RMC14/Objects/Tools/black_market_hacking_device.rsi
+    storedRotation: 0
+  - type: RMCBlackMarketHackingDevice
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - belt
+  - type: PhysicalComposition
+    materialComposition:
+      CMSteel: 50
+      CMGlass: 20
 
 - type: entity
   parent: trayScanner
@@ -333,6 +358,63 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 50
+
+- type: entity
+  parent: [BaseItem, RMCBaseMeleeWeapon]
+  id: RMCMaintenanceJack
+  name: Maintenance Jack
+  description: A heavy synthetic-grade maintenance tool that can pry doors and work as a wrench.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+    storedRotation: 0
+  - type: Clothing
+    quickEquip: false
+    sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+    slots:
+    - Back
+    - Suitstorage
+  - type: Tool
+    qualities:
+    - Prying
+    useSound: /Audio/Items/jaws_pry.ogg
+  - type: Prying
+    speedModifier: 100000
+  - type: ToolTileCompatible
+    delay: 0
+  - type: MultipleTool
+    statusShowBehavior: true
+    entries:
+    - behavior: [Prying]
+      sprite:
+        sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+        state: icon
+      useSound: /Audio/Items/jaws_pry.ogg
+    - behavior: [Anchoring]
+      sprite:
+        sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+        state: icon-wrench
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 0.8
+    damage:
+      types:
+        Blunt: 20
+        Structural: 30
+    soundHit:
+      collection: MetalThud
+  - type: PhysicalComposition
+    materialComposition:
+      CMSteel: 200
+  - type: WhitelistPickupBy
+    whitelist:
+      components:
+      - Synth
+    pickupDeniedPopup: rmc-too-heavy-to-pickup
 
 #PVE Tool
 - type: entity

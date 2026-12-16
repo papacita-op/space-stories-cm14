@@ -1,9 +1,8 @@
-﻿using System.Diagnostics.CodeAnalysis; // Stories-SurvivorSpawnerFallback
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
 using Content.Shared._RMC14.Rules;
-using Content.Shared._RMC14.TacticalMap;
 using Content.Shared.Coordinates;
 using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
@@ -128,6 +127,15 @@ public sealed partial class CMDistressSignalRuleSystem
         if (!ev.Profiles.TryGetValue(id, out var profile))
             return;
 
+        // Stories-CLFSurvivor-Start
+        if (comp.SurvivorJobVariantScenarios != null &&
+            comp.SurvivorJobVariantScenarios.TryGetValue(job, out var scenarioJobs) &&
+            !scenarioJobs.Any(entry => IsJobAllowed(id, entry.Special)))
+        {
+            return;
+        }
+        // Stories-CLFSurvivor-End
+
         if (comp.SurvivorJobOverrides != null)
         {
             foreach (var (originalJob, overrideJob) in comp.SurvivorJobOverrides)
@@ -156,7 +164,7 @@ public sealed partial class CMDistressSignalRuleSystem
         int initialPlayerCount)
     {
         var priorities = Enum.GetValues<JobPriority>().Length;
-        var totalSurvivors = (int)Math.Clamp((int)Math.Round(initialPlayerCount / _marinesPerSurvivor), _minimumSurvivors, _maximumSurvivors);
+        var totalSurvivors = GetRoundstartSurvLimit(initialPlayerCount);
         var selected = 0;
 
         for (var i = priorities - 1; i >= 0; i--)
@@ -242,13 +250,13 @@ public sealed partial class CMDistressSignalRuleSystem
         GameTicker.PlayerJoinGame(player);
 
         var profile = GameTicker.GetPlayerProfile(player);
+        profile = _stationSpawning.GetJobProfile(profile, spawnAsJob); // Stories-SynthAppearance
         var coordinates = _transform.GetMoverCoordinates(spawner);
         var survivorMob = _stationSpawning.SpawnPlayerMob(coordinates, spawnAsJob, profile, null);
 
         if (!_mind.TryGetMind(playerId, out var mind))
             mind = _mind.CreateMind(playerId);
 
-        RemCompDeferred<TacticalMapUserComponent>(survivorMob);
         _mind.TransferTo(mind.Value, survivorMob);
         _roles.MindAddJobRole(mind.Value, jobPrototype: spawnAsJob);
         _playTime.PlayerRolesChanged(player);

@@ -1,3 +1,6 @@
+ent-CMLockerCommanderFilled = { ent-CMLockerCommander }
+    .desc = { ent-CMLockerCommander.desc }
+    .suffix = Заполненный
 ent-RMCClosetBombFilledOT = { ent-CMClosetBomb }
     .desc = { ent-CMClosetBomb.desc }
-    .suffix = Filled, OT
+    .suffix = Заполненный, Оружейный техник

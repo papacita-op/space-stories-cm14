@@ -4,6 +4,12 @@ reagent-desc-rmc-cherry-jelly = Sweet jelly made from the cherry fruit.
 reagent-name-rmc-peanut-butter = peanut butter
 reagent-desc-rmc-peanut-butter = Creamy butter made from peanuts.
 
+reagent-name-rmc-chocolate-syrup = chocolate syrup
+reagent-desc-rmc-chocolate-syrup = Nectar of the gods.
+
+reagent-name-rmc-chocolate-milk = chocolate milk
+reagent-desc-rmc-chocolate-milk = Nectar of the gods and lifeblood of the marines.
+
 reagent-name-rmc-batter = Batter
 reagent-desc-rmc-batter = A mixture of flour and other elements, such as salt, egg, and milk.
 
@@ -33,6 +39,9 @@ reagent-desc-ice-cafe = A coffee slushy with a wonderful aroma.
 
 reagent-name-swiss-lemonade = swiss lemonade
 reagent-desc-swiss-lemonade = Funny enough, it's not actually swiss, or have any lemons!
+
+reagent-name-rmc-macho-sauce = macho sauce
+reagent-desc-rmc-macho-sauce = Something closer to ignition than digestion.
 
 reagent-name-instant-orange-powder = orange drink powder
 reagent-desc-instant-orange-powder = Powderized orange juice ready to be mixed with water. Smells of, surprise surprise, oranges.

@@ -7,7 +7,7 @@ namespace Content.Server.Weapons.Ranged.Systems;
 
 public sealed partial class GunSystem
 {
-    [Dependency] private readonly StackSystem _stack = default!;
+    [Dependency] private StackSystem _stack = default!;
 
     protected override void Cycle(EntityUid uid, BallisticAmmoProviderComponent component, MapCoordinates coordinates)
     {
@@ -22,6 +22,7 @@ public sealed partial class GunSystem
 
             Containers.Remove(existing, component.Container);
             EnsureShootable(existing);
+            ent = existing; // Stories-BallisticCyclePredictionFix
         }
         else if (component.UnspawnedCount > 0)
         {

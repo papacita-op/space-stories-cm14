@@ -1,5 +1,6 @@
-﻿using Content.Shared._RMC14.Evacuation;
+using Content.Shared._RMC14.Evacuation;
 using Robust.Shared.GameStates;
+using Robust.Shared.Maths;
 using Robust.Shared.Utility;
 using Robust.Shared.Maths;
 
@@ -12,6 +13,8 @@ namespace Content.Shared._RMC14.Dropship;
 [Access(typeof(SharedDropshipSystem), typeof(SharedEvacuationSystem))]
 public sealed partial class DropshipDestinationComponent : Component
 {
+    [DataField, AutoNetworkedField]
+    public DropshipDestinationKind Kind;
     /// <summary>
     /// Optional map path spawned when this destination represents a shuttle template.
     /// </summary>
@@ -34,7 +37,7 @@ public sealed partial class DropshipDestinationComponent : Component
     /// Docking class tags describing which shuttle profiles may use this destination.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public List<string> LandingClasses = [];
+    public List<RMCShuttleLandingClass> LandingClasses = [];
 
     /// <summary>
     /// Whether this destination is reserved by a pending launch or routing operation.
@@ -71,4 +74,11 @@ public sealed partial class DropshipDestinationComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityUid? ArrivalSoundEntity;
+}
+
+public enum DropshipDestinationKind
+{
+    Auto,
+    Hangar,
+    LandingZone,
 }
